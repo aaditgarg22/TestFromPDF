@@ -12,6 +12,9 @@ dependencies = [
     "PySide6>=6.8",
 ]
 
+[project.optional-dependencies]
+build = ["PyInstaller>=6.15"]
+
 [project.scripts]
 offline-pdf-quiz = "offline_quiz.__main__:main"
 

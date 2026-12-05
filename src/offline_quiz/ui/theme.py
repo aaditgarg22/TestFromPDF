@@ -105,7 +105,8 @@ QLabel#emptyStateDescription {{
     color: {PALETTE["ink"]};
     font-size: 14px;
 }}
-QTableWidget#pdfSourcesTable {{
+QTableWidget#pdfSourcesTable, QTableWidget#questionBankTable,
+QTableWidget#quizHistoryTable {{
     color: {PALETTE["ink"]};
     background-color: {PALETTE["surface"]};
     alternate-background-color: {PALETTE["canvas"]};

@@ -57,6 +57,12 @@ class AttemptStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
+class QuestionFilter(str, Enum):
+    ALL = "all"
+    MISSED = "missed"
+    BOOKMARKED = "bookmarked"
+
+
 @dataclass(frozen=True)
 class DashboardSummary:
     total_questions: int = 0
@@ -130,6 +136,40 @@ class Attempt:
     correct_count: int = 0
     incorrect_count: int = 0
     unanswered_count: int = 0
+    question_filter: QuestionFilter = QuestionFilter.ALL
+    shuffle_questions: bool = False
+    shuffle_options: bool = False
+    current_position: int = 0
+    time_limit_seconds: int | None = None
+    deadline_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class QuestionBankEntry:
+    question: Question
+    source_name: str | None = None
+    bookmarked: bool = False
+    attempt_count: int = 0
+    correct_count: int = 0
+    missed_count: int = 0
+
+
+@dataclass(frozen=True)
+class QuizQuestion:
+    response_id: str
+    question_id: str | None
+    position: int
+    question_text: str
+    explanation: str
+    options: tuple["ResponseOptionSnapshot", ...]
+    is_correct: bool | None = None
+    is_marked: bool = False
+
+
+@dataclass(frozen=True)
+class AttemptResult:
+    attempt: Attempt
+    responses: tuple["QuizQuestion", ...]
 
 
 @dataclass(frozen=True)

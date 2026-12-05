@@ -329,8 +329,20 @@ class PdfLibraryTests(unittest.TestCase):
         with migrated_database.connection() as connection:
             self.assertEqual(
                 connection.execute("PRAGMA user_version").fetchone()[0],
-                2,
+                3,
             )
+            attempt_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(attempts)")
+            }
+            response_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(responses)")
+            }
+            self.assertTrue(
+                {"question_filter", "current_position", "deadline_at"}.issubset(
+                    attempt_columns
+                )
+            )
+            self.assertIn("is_marked", response_columns)
             self.assertEqual(
                 connection.execute(
                     """

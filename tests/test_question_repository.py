@@ -139,6 +139,59 @@ class QuestionRepositoryTests(unittest.TestCase):
             count = connection.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
         self.assertEqual(count, 0)
 
+    def test_search_filter_and_bookmark_operations_return_question_details(self) -> None:
+        question = self.make_question("Which answer is correct?")
+        self.repository.save(question)
+        self.repository.set_bookmark(question.id, True, "Review this later")
+
+        entries = self.repository.list_entries(
+            search_text="answer",
+            source_id=self.source.id,
+            bookmarked_only=True,
+        )
+
+        self.assertEqual(len(entries), 1)
+        self.assertTrue(entries[0].bookmarked)
+        self.assertEqual(entries[0].source_name, self.source.file_name)
+        self.assertEqual(entries[0].question.correct_option_ids, ("option-b",))
+        self.assertEqual(
+            self.repository.list_entries(search_text="not present"),
+            (),
+        )
+
+    def test_saving_existing_question_updates_it_without_changing_its_id(self) -> None:
+        question = self.make_question()
+        self.repository.save(question)
+        updated = Question(
+            id=question.id,
+            source_id=question.source_id,
+            question_text="Updated question?",
+            options=question.options,
+            correct_option_ids=question.correct_option_ids,
+            explanation="New explanation",
+        )
+
+        self.repository.save(updated)
+
+        saved = self.repository.get(question.id)
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved.question_text, "Updated question?")
+        self.assertEqual(saved.explanation, "New explanation")
+
+    def test_delete_removes_question_and_its_bookmark(self) -> None:
+        question = self.make_question()
+        self.repository.save(question)
+        self.repository.set_bookmark(question.id, True)
+
+        self.assertTrue(self.repository.delete(question.id))
+        self.assertIsNone(self.repository.get(question.id))
+        with self.database.connection() as connection:
+            bookmark_count = connection.execute(
+                "SELECT COUNT(*) FROM bookmarks WHERE question_id = ?",
+                (question.id,),
+            ).fetchone()[0]
+        self.assertEqual(bookmark_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

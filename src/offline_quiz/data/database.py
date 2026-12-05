@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Iterator
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA_V1_SQL = """
 CREATE TABLE sources (
@@ -129,9 +129,28 @@ CREATE TABLE extracted_pages (
 );
 """
 
+SCHEMA_V3_SQL = """
+ALTER TABLE attempts ADD COLUMN question_filter TEXT NOT NULL DEFAULT 'all'
+    CHECK (question_filter IN ('all', 'missed', 'bookmarked'));
+ALTER TABLE attempts ADD COLUMN shuffle_questions INTEGER NOT NULL DEFAULT 0
+    CHECK (shuffle_questions IN (0, 1));
+ALTER TABLE attempts ADD COLUMN shuffle_options INTEGER NOT NULL DEFAULT 0
+    CHECK (shuffle_options IN (0, 1));
+ALTER TABLE attempts ADD COLUMN current_position INTEGER NOT NULL DEFAULT 0
+    CHECK (current_position >= 0);
+ALTER TABLE attempts ADD COLUMN time_limit_seconds INTEGER
+    CHECK (time_limit_seconds IS NULL OR time_limit_seconds > 0);
+ALTER TABLE attempts ADD COLUMN deadline_at TEXT;
+ALTER TABLE responses ADD COLUMN is_marked INTEGER NOT NULL DEFAULT 0
+    CHECK (is_marked IN (0, 1));
+CREATE INDEX attempts_by_status ON attempts(status, started_at);
+CREATE INDEX responses_by_attempt_position ON responses(attempt_id, position);
+"""
+
 MIGRATIONS = {
     1: SCHEMA_V1_SQL,
     2: SCHEMA_V2_SQL,
+    3: SCHEMA_V3_SQL,
 }
 
 
